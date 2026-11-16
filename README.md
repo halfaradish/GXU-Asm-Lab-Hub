@@ -100,3 +100,8 @@ asm-lab-hub/
   如需替换为课程资料包中的版本，直接覆盖 `tools\masm\` 下的同名文件即可。
 - **个人信息**：`student.ini`、`labs/lab1/cmds.txt` 已被 `.gitignore` 忽略；
   公开仓库前请检查报告与截图中是否包含完整学号/姓名，必要时打码（课程作业用末 4 位即可）。
+
+## 贡献
+
+新增实验、修改脚本或向仓库提交改动前，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)
+（目录结构、8.3 命名、CRLF/编码、`run.bat` 模板、学号模板、提交与审核规范）。
