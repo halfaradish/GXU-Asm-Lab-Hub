@@ -1,0 +1,16 @@
+# ---- 个人信息（不要提交） ----
+student.ini
+
+# ---- 由 setup.bat / gen.ps1 生成的含学号文件 ----
+labs/lab1/cmds.txt
+
+# ---- 编译产物 ----
+labs/**/*.obj
+labs/**/*.OBJ
+labs/**/*.exe
+labs/**/*.EXE
+labs/**/*.map
+labs/**/*.MAP
+
+# ---- DOSBox 截图输出目录 ----
+**/capture/

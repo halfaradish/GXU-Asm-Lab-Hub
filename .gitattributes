@@ -1,0 +1,8 @@
+# 保持 DOS 侧文件使用 CRLF，避免 clone 后 MASM/DEBUG 读行异常
+*.bat   text eol=crlf
+*.asm   text eol=crlf
+*.inc   text eol=crlf
+*.tpl   text eol=crlf
+*.ps1   text eol=crlf
+*.ini   text eol=crlf
+*.md    text eol=lf
