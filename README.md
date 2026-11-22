@@ -9,7 +9,7 @@
 1. **汇编工具已内置**：`tools\masm\` 中已附带 `Masm.exe`、`link.exe`、`debug.exe`
    （微软旧版 DOS 工具，仅供课程学习；如需替换成课程资料包中的其他版本，直接覆盖即可）。
 
-2. **配置学号**：双击根目录 `setup.bat`，输入学号/姓名/班级。
+2. **配置学号**：双击根目录 `setup.bat`，输入学号/姓名/姓名全拼/班级。
    它会生成 `student.ini`（不入库）并自动生成含学号的实验文件。
 
 3. **开始实验**：双击根目录 `run.bat`，按菜单选择实验。
@@ -22,7 +22,8 @@
    [1] Lab1  DEBUG practice
    [2] Lab2  9x9 multiplication table
    [3] Lab3  Read CMOS RAM date/time
-   [4] Re-run setup (change student info)
+   [4] Lab4  String search (highlight & blink)
+   [5] Re-run setup (change student info)
    [0] Exit
 ```
 
@@ -40,7 +41,8 @@ asm-lab-hub/
 ├─ labs/
 │  ├─ lab1/                 # 实验1 DEBUG 操作
 │  ├─ lab2/                 # 实验2 显示九九乘法表
-│  └─ lab3/                 # 实验3 读取 CMOS RAM 信息
+│  ├─ lab3/                 # 实验3 读取 CMOS RAM 信息
+│  └─ lab4/                 # 实验4 字符串搜索（显存高亮显示）
 └─ reports/                 # 实验报告（自行补充，不入库）
 ```
 
@@ -61,6 +63,7 @@ asm-lab-hub/
 | `%%ID4_REV%%` | `0,0,0,0` | 末 4 位反转的 `db` 序列（低地址存个位，用于 2.24(2) 的 buffer） |
 | `%%ID_ASCII%%` | `32 30 32 34 30 30 ...` | 完整学号的十六进制 ASCII 字节（DEBUG 的 `e` 命令用） |
 | `%%NAME%%` / `%%CLASS%%` | `张三` / `计科000` | 姓名 / 班级 |
+| `%%NAMEPY%%` | `Zhang San` | 姓名全拼（实验4模式串，`student.ini` 的 `pinyin=`） |
 
 > 新增实验时，只需放一个 `xxx.tpl`，运行 `setup.bat`（或
 > `powershell -File tools\gen.ps1`）即可生成含学号的版本。
@@ -72,6 +75,7 @@ asm-lab-hub/
 | 1 | [DEBUG 操作](labs/lab1/) | `e/d/a/g/u/r/t` 命令、9 号功能显示学号、观察标志位 | 交互式（run.bat 显示命令清单） |
 | 2 | [显示九九乘法表](labs/lab2/) | 9 行 9 列、TAB 间隔、`DISPUIB`/`DISPCRLF` | 全自动 |
 | 3 | [读取 CMOS RAM](labs/lab3/) | 70H/71H 端口读日期时间，输出 `20YY-MM-DD, XXX, HH-MM-SS` | 全自动 |
+| 4 | [字符串搜索](labs/lab4/) | `REPE CMPSB` 搜索姓名全拼，直接写 B800 显存实现高亮闪烁显示 | 全自动（先 setup 生成 `search.asm`） |
 
 ## 统一环境
 
@@ -80,7 +84,7 @@ asm-lab-hub/
   `working directory option = noprompt`（避免启动时弹文件夹选择框）；
 - 启动脚本用 `subst H:` 把仓库映射成纯 ASCII 盘符再挂载，
   **仓库放在中文/带空格路径下也能运行**；
-- DOS 侧文件名保持 8.3（`jjb.asm`、`cmos.asm`、`run.bat`），避免 DOS 程序找不到文件。
+- DOS 侧文件名保持 8.3（`jjb.asm`、`cmos.asm`、`search.asm`、`run.bat`），避免 DOS 程序找不到文件。
 
 ## 常见问题
 
@@ -98,7 +102,7 @@ asm-lab-hub/
   `tools/dosbox-x/COPYING.txt`；如不想仓库携带 23MB 的 exe，可删除后自行下载便携包。
 - **MASM/link/debug**：微软旧版 DOS 工具，仓库中附带了一份供课程学习使用；
   如需替换为课程资料包中的版本，直接覆盖 `tools\masm\` 下的同名文件即可。
-- **个人信息**：`student.ini`、`labs/lab1/cmds.txt` 已被 `.gitignore` 忽略；
+- **个人信息**：`student.ini`、`labs/lab1/cmds.txt`、`labs/lab4/search.asm`（含姓名全拼）已被 `.gitignore` 忽略；
   公开仓库前请检查报告与截图中是否包含完整学号/姓名，必要时打码（课程作业用末 4 位即可）。
 
 ## 贡献

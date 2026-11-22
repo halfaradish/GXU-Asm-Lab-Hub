@@ -3,6 +3,7 @@ student.ini
 
 # ---- 由 setup.bat / gen.ps1 生成的含学号文件 ----
 labs/lab1/cmds.txt
+labs/lab4/search.asm
 
 # ---- 编译产物 ----
 labs/**/*.obj

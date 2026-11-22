@@ -6,6 +6,7 @@
 #   %%ID4_REV%%   last 4 digits reversed for `db`, e.g. 0,0,0,0
 #   %%ID_ASCII%%  hex ASCII bytes of full ID, e.g. 32 30 32 34 ...
 #   %%NAME%%      student name
+#   %%NAMEPY%%    student name in pinyin, e.g. Zhang San (lab4 pattern string)
 #   %%CLASS%%     class name
 
 $ErrorActionPreference = 'Stop'
@@ -33,12 +34,17 @@ $last4 = $id.Substring($id.Length - 4)       # e.g. 0000
 $rev   = -join ($last4[3..0])                # e.g. 0000 (low address = lowest digit)
 $ascii = ($id.ToCharArray() | ForEach-Object { '{0:X2}' -f [int]$_ }) -join ' '
 
+if (-not $cfg['pinyin']) {
+    Write-Host '[WARN] student.ini has no pinyin= line; %%NAMEPY%% will be empty (lab4 needs it)'
+}
+
 $map = @{
     'ID'       = $id
     'ID4'      = $last4
     'ID4_REV'  = ($rev.ToCharArray() -join ',')
     'ID_ASCII' = $ascii
     'NAME'     = [string]$cfg['name']
+    'NAMEPY'   = [string]$cfg['pinyin']
     'CLASS'    = [string]$cfg['class']
 }
 

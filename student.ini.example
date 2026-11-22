@@ -1,6 +1,8 @@
 # 本文件是模板：复制为 student.ini 并填写，或直接运行 setup.bat 由向导生成。
 # student.ini 已被 .gitignore 忽略，不会被提交。
 # 注意：学号按字符串处理，保留前导零（如 0123 不能写成 123）。
+# pinyin 为姓名全拼（实验4模式串用），格式参照老师示例：Zhang Jin Xiong
 name=张三
+pinyin=Zhang San
 class=计科000
 id=2024000000
