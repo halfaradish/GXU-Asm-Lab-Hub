@@ -98,7 +98,7 @@ asm-lab-hub/
 
 以下内容已被 `.gitignore` 忽略，**不要用 `git add -f` 强制加入**：
 
-- `student.ini`（个人信息）、`labs/lab1/cmds.txt`（含学号）；
+- `student.ini`（个人信息）、`labs/lab1/cmds.txt`（含学号）、`labs/lab4/search.asm`（含姓名全拼）；
 - `*.OBJ`、`*.EXE`、`*.MAP` 等编译产物；
 - DOSBox 截图输出目录 `capture/`；
 - 任何真实姓名、学号、班级等个人信息的示例（示例统一使用：张三 / 计科000 / 2024000000）。
@@ -169,6 +169,8 @@ endlocal
 ```
 
 > 只允许修改：注释里的实验名、`mount c H:\labs\labN`、以及三个 `labN`（源文件名）。
+> 例外：程序直接写显存覆盖屏幕的实验（如 lab4），可在运行命令前加 `-c "cls"`
+> 清屏，避免 masm/link 输出残留在结果下方影响截图。
 > 交互式实验（如 DEBUG 操作）可把最后的 `-c "labN"` 换成 `-c "type cmds.txt" -c "d:\debug"` 之类的启动命令。
 
 ### 3.4 `labs/labN/README.md` 模板
@@ -265,6 +267,7 @@ if errorlevel 3 (
 | `%%ID4_REV%%` | `0,0,0,0` | 末 4 位反转的 `db` 序列（低地址存个位） |
 | `%%ID_ASCII%%` | `32 30 32 34 ...` | 完整学号的十六进制 ASCII 字节（DEBUG 的 `e` 命令） |
 | `%%NAME%%` / `%%CLASS%%` | `张三` / `计科000` | 姓名 / 班级 |
+| `%%NAMEPY%%` | `Zhang San` | 姓名全拼（实验4模式串，`student.ini` 的 `pinyin=` 键） |
 
 - 模板文件命名：`<目标文件名>.tpl`（如 `cmds.txt.tpl` → 生成 `cmds.txt`）；
 - 生成物加入 `.gitignore`，**不得提交**；
