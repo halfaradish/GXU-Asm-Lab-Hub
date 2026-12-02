@@ -23,7 +23,8 @@
    [2] Lab2  9x9 multiplication table
    [3] Lab3  Read CMOS RAM date/time
    [4] Lab4  String search (highlight & blink)
-   [5] Re-run setup (change student info)
+   [5] Lab5  Menu selection (A-E)
+   [6] Re-run setup (change student info)
    [0] Exit
 ```
 
@@ -42,7 +43,8 @@ asm-lab-hub/
 │  ├─ lab1/                 # 实验1 DEBUG 操作
 │  ├─ lab2/                 # 实验2 显示九九乘法表
 │  ├─ lab3/                 # 实验3 读取 CMOS RAM 信息
-│  └─ lab4/                 # 实验4 字符串搜索（显存高亮显示）
+│  ├─ lab4/                 # 实验4 字符串搜索（显存高亮显示）
+│  └─ lab5/                 # 实验5 菜单选择（A-E，多分支 + 复用前四个实验）
 └─ reports/                 # 实验报告（自行补充，不入库）
 ```
 
@@ -76,15 +78,16 @@ asm-lab-hub/
 | 2 | [显示九九乘法表](labs/lab2/) | 9 行 9 列、TAB 间隔、`DISPUIB`/`DISPCRLF` | 全自动 |
 | 3 | [读取 CMOS RAM](labs/lab3/) | 70H/71H 端口读日期时间，输出 `20YY-MM-DD, XXX, HH-MM-SS` | 全自动 |
 | 4 | [字符串搜索](labs/lab4/) | `REPE CMPSB` 搜索姓名全拼，直接写 B800 显存实现高亮闪烁显示 | 全自动（先 setup 生成 `search.asm`） |
+| 5 | [菜单选择](labs/lab5/) | A 学号/姓名/班别、B 九九表、C CMOS、D 字符串搜索、E 退出；`CMP/JE` 多分支 + 子程序复用实验2/3/4 | 交互式菜单（先 setup 生成 `menu.asm`；中文需 `CHCP 936`） |
 
 ## 统一环境
 
 - **DOSBox-X 2026.10.01** 便携版（`tools\dosbox-x\`，绿色、不写 AppData 配置）；
 - 统一配置 `tools\dosbox-x\dosbox-x.conf`：
   `working directory option = noprompt`（避免启动时弹文件夹选择框）；
-- 启动脚本用 `subst H:` 把仓库映射成纯 ASCII 盘符再挂载，
-  **仓库放在中文/带空格路径下也能运行**；
-- DOS 侧文件名保持 8.3（`jjb.asm`、`cmos.asm`、`search.asm`、`run.bat`），避免 DOS 程序找不到文件。
+- 启动脚本自动选择一个空闲盘符（H–Z）用 `subst` 把仓库映射成纯 ASCII 盘符再挂载，
+  **不会破坏已有的 H:/I: 等映射**，仓库放在中文/带空格路径下也能运行；
+- DOS 侧文件名保持 8.3（`jjb.asm`、`cmos.asm`、`search.asm`、`menu.asm`、`run.bat`），避免 DOS 程序找不到文件。
 
 ## 常见问题
 
@@ -102,7 +105,8 @@ asm-lab-hub/
   `tools/dosbox-x/COPYING.txt`；如不想仓库携带 23MB 的 exe，可删除后自行下载便携包。
 - **MASM/link/debug**：微软旧版 DOS 工具，仓库中附带了一份供课程学习使用；
   如需替换为课程资料包中的版本，直接覆盖 `tools\masm\` 下的同名文件即可。
-- **个人信息**：`student.ini`、`labs/lab1/cmds.txt`、`labs/lab4/search.asm`（含姓名全拼）已被 `.gitignore` 忽略；
+- **个人信息**：`student.ini`、`labs/lab1/cmds.txt`、`labs/lab4/search.asm`（含姓名全拼）、
+  `labs/lab5/menu.asm`（含学号/姓名/班别）已被 `.gitignore` 忽略；
   公开仓库前请检查报告与截图中是否包含完整学号/姓名，必要时打码（课程作业用末 4 位即可）。
 
 ## 贡献

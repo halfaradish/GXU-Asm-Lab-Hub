@@ -19,8 +19,19 @@ if (-not (Test-Path $ini)) {
     exit 1
 }
 
+# student.ini may be written by cmd (ANSI/GBK) or edited as UTF-8.
+# Try strict UTF-8 first, then fall back to the system ANSI code page.
+$iniBytes = [System.IO.File]::ReadAllBytes($ini)
+$utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
+try {
+    $iniText = $utf8Strict.GetString($iniBytes)
+} catch {
+    $iniText = [System.Text.Encoding]::Default.GetString($iniBytes)
+}
+$iniText = $iniText.TrimStart([char]0xFEFF)
+
 $cfg = @{}
-Get-Content $ini -Encoding Default | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
+$iniText -split "`r?`n" | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
     $k, $v = $_ -split '=', 2
     $cfg[$k.Trim()] = $v.Trim()
 }

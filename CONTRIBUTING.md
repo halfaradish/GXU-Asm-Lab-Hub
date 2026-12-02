@@ -89,8 +89,9 @@ asm-lab-hub/
 
 - `setlocal` / `endlocal`；
 - 用 `%~dp0` 推导仓库根，**禁止写死盘符或路径**；
-- `subst H:` 映射仓库根为 ASCII 盘符，启动前先 `subst H: /d` 清理，结束后再次清理；
-- `-conf "H:\tools\dosbox-x\dosbox-x.conf"` 显式指定配置；
+- 自动从 H–Z 中选一个**空闲**盘符（`if not exist X:\` 判定），用 `subst` 映射仓库根为
+  ASCII 盘符；**不得**对已占用的盘符执行 `subst /d`（会破坏用户已有映射），结束后清理本次选用的盘符；
+- `-conf "%DRV%:\tools\dosbox-x\dosbox-x.conf"` 显式指定配置；
 - 工具存在性检查（缺失时提示并 `pause`）；
 - **不得模拟按键**（SendKeys 无法送入 DOSBox-X 窗口）；需要自动执行的一律用 `-c` 参数。
 
@@ -98,7 +99,8 @@ asm-lab-hub/
 
 以下内容已被 `.gitignore` 忽略，**不要用 `git add -f` 强制加入**：
 
-- `student.ini`（个人信息）、`labs/lab1/cmds.txt`（含学号）、`labs/lab4/search.asm`（含姓名全拼）；
+- `student.ini`（个人信息）、`labs/lab1/cmds.txt`（含学号）、`labs/lab4/search.asm`（含姓名全拼）、
+  `labs/lab5/menu.asm`（含学号/姓名/班别）；
 - `*.OBJ`、`*.EXE`、`*.MAP` 等编译产物；
 - DOSBox 截图输出目录 `capture/`；
 - 任何真实姓名、学号、班级等个人信息的示例（示例统一使用：张三 / 计科000 / 2024000000）。
@@ -152,23 +154,33 @@ if not exist "%HUB%\tools\masm\masm.exe" (
     exit /b 1
 )
 
-rem Map the repo root to H: so DOSBox gets a pure-ASCII path
-rem (works even if the repo lives in a path with spaces or Chinese chars)
-subst H: /d >nul 2>&1
-subst H: "%HUB%" >nul
-if errorlevel 1 (
-    echo [ERROR] Cannot map drive H: - is it already in use?
+rem Pick a free drive letter (H-Z) so existing subst mappings are kept
+set "DRV="
+for %%D in (H I J K L M N O P Q R S T U V W X Y Z) do (
+    if not defined DRV (
+        if not exist %%D:\ (
+            subst %%D: "%HUB%" >nul 2>&1
+            if not errorlevel 1 set "DRV=%%D"
+        )
+    )
+)
+if not defined DRV (
+    echo [ERROR] No free drive letter H-Z for subst.
     pause
     exit /b 1
 )
 
-"%HUB%\tools\dosbox-x\dosbox-x.exe" -conf "H:\tools\dosbox-x\dosbox-x.conf" -c "mount c H:\labs\labN" -c "mount d H:\tools\masm" -c "c:" -c "d:\masm labN;" -c "d:\link labN;" -c "labN"
+rem Map the repo root to the free drive so DOSBox gets a pure-ASCII path
+rem (works even if the repo lives in a path with spaces or Chinese chars)
 
-subst H: /d >nul 2>&1
+"%HUB%\tools\dosbox-x\dosbox-x.exe" -conf "%DRV%:\tools\dosbox-x\dosbox-x.conf" -c "mount c %DRV%:\labs\labN" -c "mount d %DRV%:\tools\masm" -c "c:" -c "d:\masm labN;" -c "d:\link labN;" -c "labN"
+
+subst %DRV%: /d >nul 2>&1
 endlocal
 ```
 
-> 只允许修改：注释里的实验名、`mount c H:\labs\labN`、以及三个 `labN`（源文件名）。
+> 只允许修改：注释里的实验名、`mount c %DRV%:\labs\labN`、以及三个 `labN`（源文件名）。
+> 盘符选择块不要改成固定的 `H:`，否则会覆盖用户已有的映射。
 > 例外：程序直接写显存覆盖屏幕的实验（如 lab4），可在运行命令前加 `-c "cls"`
 > 清屏，避免 masm/link 输出残留在结果下方影响截图。
 > 交互式实验（如 DEBUG 操作）可把最后的 `-c "labN"` 换成 `-c "type cmds.txt" -c "d:\debug"` 之类的启动命令。
@@ -222,26 +234,26 @@ endlocal
 
 ### 3.5 根 `run.bat` 菜单注册
 
-- `choice` 增加一个字符（示例：当前 `choice /c 12340`，加入 lab4 后变为 `/c 123450`）；
+- `choice` 增加一个字符（示例：加入 lab5 后为 `choice /c 1234560`，`0` 排在最后，对应 errorlevel 7）；
 - `if errorlevel` 判断**必须从大到小**书写（`if errorlevel N` 表示 ≥N）；
-- 新实验插在 `[4] Re-run setup` 之前、原实验之后，并在菜单文本中同步显示。
+- 新实验插在“Re-run setup”之前、原实验之后，并在菜单文本中同步显示。
 
 ```bat
-echo    [4] Lab4  <实验名称>
-echo    [5] Re-run setup (change student info)
+echo    [5] Lab5  <实验名称>
+echo    [6] Re-run setup (change student info)
 echo    [0] Exit
-choice /c 123450 /n /m "Select: "
-if errorlevel 6 exit /b 0
-if errorlevel 5 (
+choice /c 1234560 /n /m "Select: "
+if errorlevel 7 exit /b 0
+if errorlevel 6 (
     call "%~dp0setup.bat"
+    goto menu
+)
+if errorlevel 5 (
+    call "%~dp0labs\lab5\run.bat"
     goto menu
 )
 if errorlevel 4 (
     call "%~dp0labs\lab4\run.bat"
-    goto menu
-)
-if errorlevel 3 (
-    call "%~dp0labs\lab3\run.bat"
     goto menu
 )
 ...
@@ -251,7 +263,7 @@ if errorlevel 3 (
 
 1. 根菜单进入新实验：汇编 `0 Warning / 0 Severe`，输出与 README 一致；
 2. 直接双击 `labs/labN/run.bat`：同样成功；
-3. 关闭 DOSBox 后 `subst` 已清理（`cmd /c subst` 无 `H:`）；
+3. 关闭 DOSBox 后本次选用的盘符已清理（`cmd /c subst` 中无该盘符，且原有映射未被破坏）；
 4. **克隆验证**（推荐）：`git clone` 到临时目录后直接运行新实验，确认无隐藏依赖。
 
 ---
@@ -272,6 +284,10 @@ if errorlevel 3 (
 - 模板文件命名：`<目标文件名>.tpl`（如 `cmds.txt.tpl` → 生成 `cmds.txt`）；
 - 生成物加入 `.gitignore`，**不得提交**；
 - 占位符替换由生成器统一完成，**不要**在运行脚本里做字符串替换；
+- `%%NAME%%`/`%%CLASS%%` 生成的是 ANSI/GBK 中文；程序若直接输出中文，运行前需 `chcp 936`
+  （DOSBox-X 自带 936；lab5 的 `run.bat` 已内置）；
+- `student.ini` 可能是 cmd 写入的 ANSI/GBK，也可能是编辑器保存的 UTF-8；
+  `gen.ps1` 会先按严格 UTF-8 解码、失败再按 ANSI 解码；模板文件本身保持 UTF-8；
 - 仓库内文档/示例中的学号一律使用假数据 `2024000000`。
 
 ---
@@ -279,6 +295,8 @@ if errorlevel 3 (
 ## 5. 截图与报告
 
 - 每个实验最多保留一张 `labs/labN/screenshot.png`（完整窗口，含命令与结果）；
+- 菜单类实验（lab5）报告需要多张截图（菜单、A–E 各一张）；仓库仍只保留一张
+  **不含个人信息**的 `screenshot.png`（建议用菜单画面），其余截图只放进自己的报告；
 - 截图必须来自**真实运行**，禁止拼接、伪造或手打输出；
 - 报告中引用截图时直接插入该文件，字体/行距按老师模板要求（程序代码：Times New Roman 12 号、1.5 倍行距）；
 - 新增报告模板放入 `reports/`，建议命名 `labN-报告模板.docx`；已有模板保持原名，避免破坏 README 引用；
@@ -343,6 +361,7 @@ git diff --stat             # 改动范围是否符合预期
 | 汇编报 `A2105` | 用了 6.x 伪指令（`.model/.startup`）或用 UTF-8 BOM 保存 → 改完整段格式、存 ANSI 无 BOM |
 | `type cmds.txt` 呈阶梯状 | 文件是 LF 换行 → 用 `setup.bat` 重新生成（生成器转 CRLF） |
 | DOSBox 弹出“选择工作文件夹” | 未用 `-conf` 启动 → 检查 run.bat |
-| 挂载失败 / 找不到文件 | 路径含中文/空格且未走 `subst H:`，或文件名超过 8.3 |
+| 挂载失败 / 找不到文件 | 路径含中文/空格且未走 `subst` 盘符映射，或文件名超过 8.3 |
 | 汇编/链接后找不到 OBJ/EXE | 检查 `mount` 的 C: 是否指向本实验目录 |
-| `subst H:` 失败 | H: 被占用 → 换盘符并同步修改所有 run.bat |
+| 没有空闲盘符 / `subst` 失败 | H–Z 都被占用 → 先释放一个盘符；脚本会跳过已占用盘符，不会破坏原有映射 |
+| lab5 姓名/班别乱码 | 未执行 `chcp 936`；用 lab5 的 `run.bat` 启动（已内置） |

@@ -17,16 +17,26 @@ if not exist "%HUB%\labs\lab1\cmds.txt" (
     echo [WARN] cmds.txt not found - run setup.bat first to generate it with your student ID.
 )
 
-rem Map the repo root to H: so DOSBox gets a pure-ASCII path
-subst H: /d >nul 2>&1
-subst H: "%HUB%" >nul
-if errorlevel 1 (
-    echo [ERROR] Cannot map drive H: - is it already in use?
+rem Pick a free drive letter (H-Z) so existing subst mappings are kept
+set "DRV="
+for %%D in (H I J K L M N O P Q R S T U V W X Y Z) do (
+    if not defined DRV (
+        if not exist %%D:\ (
+            subst %%D: "%HUB%" >nul 2>&1
+            if not errorlevel 1 set "DRV=%%D"
+        )
+    )
+)
+if not defined DRV (
+    echo [ERROR] No free drive letter H-Z for subst.
     pause
     exit /b 1
 )
 
-"%HUB%\tools\dosbox-x\dosbox-x.exe" -conf "H:\tools\dosbox-x\dosbox-x.conf" -c "mount c H:\labs\lab1" -c "mount d H:\tools\masm" -c "c:" -c "type cmds.txt" -c "d:\debug"
+rem Map the repo root to the free drive so DOSBox gets a pure-ASCII path
+rem (works even if the repo lives in a path with spaces or Chinese chars)
 
-subst H: /d >nul 2>&1
+"%HUB%\tools\dosbox-x\dosbox-x.exe" -conf "%DRV%:\tools\dosbox-x\dosbox-x.conf" -c "mount c %DRV%:\labs\lab1" -c "mount d %DRV%:\tools\masm" -c "c:" -c "type cmds.txt" -c "d:\debug"
+
+subst %DRV%: /d >nul 2>&1
 endlocal
